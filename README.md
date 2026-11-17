@@ -19,5 +19,6 @@ Python 3.9+ (tested 3.9). Seeds are fixed in `config.py`.
 | `src/03_main_did.py` | Tables 3-5 (gap, DiD, dynamics), Figures 2-3 |
 | `src/04_resilience_metrics.py` | Table 6 (amplification, persistence, VR, volatility) |
 | `src/05_composition_robustness.py` | Tables 7-8, Figures 4-5 |
+| `src/06_frl_outputs.py` | Finance Research Letters layout: combined Figure 1, master DiD + deposit-side (PPML) table, merged descriptives, trimmed robustness table, appendix figure |
 
 See `data/README.md` for data provenance, cleaning rules and the data dictionary.
