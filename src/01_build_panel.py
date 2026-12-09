@@ -26,13 +26,15 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import config as C  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import utils as U  # noqa: E402
 
 
 def fix_name(name: str) -> str:
     name = str(name).strip()
     if name in {"0", "nan"}:
         return ""
-    return name.replace("0", "na")
+    return U.clean_name(name.replace("0", "na"))
 
 
 def parse_fraud_cols(cols):

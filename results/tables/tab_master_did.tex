@@ -1,0 +1,26 @@
+\begin{table}[!htbp]\centering
+\footnotesize
+\caption{Absorption of the January-2024 escalation and deposit-side mechanism: difference-in-differences estimates}
+\label{tab:did}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+& \multicolumn{6}{c}{Total fraud (absorption)} & \multicolumn{3}{c}{Deposit-and-payment side only (like-for-like)} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-10}
+ & (1) & (2) & (3) & (4) & (5) & (6) & (7) & (8) & (9) \\
+\midrule
+Fintech $\times$ Post & -1.059*** & -0.983*** & -0.271 & -0.983*** & -1.110* & -1.583*** & -0.282 & -0.422 & -2.464 \\
+(CR1 s.e.) & (0.207) & (0.247) & (0.232) & (0.241) & (0.478) & (0.242) & (0.200) & (0.408) & (0.081) \\
+$p$ (CR1) & 0.000 & 0.000 & 0.277 & 0.001 & 0.028 & 0.000 & 0.168 & 0.311 & 0.000 \\
+$p$ (WCR) & 0.009 & 0.015 & 0.291 & 0.015 & 0.142 &  & 0.224 & 0.630 &  \\
+$p$ (perm.) & 0.005 & 0.009 & 0.309 & 0.001 & 0.052 & 0.003 & 0.403 & 0.283 & 0.161 \\
+\midrule Estimator & OLS-FE & OLS-FE & OLS-FE & OLS-FE & OLS-FE & PPML & OLS-FE & OLS-FE & PPML \\
+Lagged ln clients / exposure & No & Yes & Yes & Yes & Yes & Exposure & Yes & Yes & Exposure \\
+Fintech sample & All & All & vs MFI & vs large & Active & All & All & Active & All \\
+Entities & 30 & 30 & 9 & 15 & 27 & 29 & 30 & 27 & 24 \\
+Fintechs & 5 & 5 & 5 & 5 & 2 & 4 & 5 & 2 & 3 \\
+\bottomrule
+\end{tabular}
+}
+\par\vspace{2pt}\parbox{\textwidth}{\footnotesize Dependent variable: ln(1 + fraud events per 100,000 retail clients) in OLS-FE columns; monthly fraud event counts with log clients as exposure in PPML columns (semi-elasticities; entities with no events are dropped by the entity effects). Columns (1)--(6) use total reported fraud; columns (7)--(9) use only deposit-and-payment-side events, the product perimeter shared by SEDPEs and banks. All models include entity and month fixed effects; Post = 2024m1 onward; MFI = microfinance banks. Stars follow the permutation $p$-value in all columns; in PPML columns the CR1 standard errors are shown for completeness but are unreliable with so few treated clusters (3 fintechs have deposit-side events), and the permutation $p$-value (2,000 draws) is the relevant one. WCR: wild cluster bootstrap-$t$, Webb weights, null imposed (4,999 draws); permutation: 20,000 re-assignments of the fintech label. Pre-trend and recovery tests (specification 2 with additional terms): Fintech $\times$ pre-period linear trend -0.012 (CR1 s.e.\ 0.031; $p_{CR1}=0.71$; $p_{WCR}=0.77$); Fintech $\times$ Post $\times$ months since shock (recovery slope) -0.023 ($p_{CR1}=0.56$; $p_{WCR}=0.70$).}
+\end{table}

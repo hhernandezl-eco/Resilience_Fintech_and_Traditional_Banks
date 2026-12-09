@@ -21,6 +21,7 @@ from scipy import stats
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import utils as U  # noqa: E402
 import config as C  # noqa: E402
+import figs as F  # noqa: E402
 
 plt.rcParams.update({"font.family": "serif", "font.size": 9, "axes.spines.top": False,
                      "axes.spines.right": False, "figure.dpi": 150, "savefig.bbox": "tight"})
@@ -38,16 +39,19 @@ def run_did(df, yvar="y", controls=(), B=C.N_BOOT, P=C.N_PERM, label=""):
                 n=m.n, n_ent=m.ne, n_fin=int(d[d.fintech == 1].entity_id.nunique())), draws
 
 
-def ppml_did(df, offset="customers"):
+def ppml_did(df, offset="customers", ycol="fraud"):
+    """PPML DiD in levels (Santos Silva & Tenreyro, 2006) with entity and month FE and
+    log(clients) as exposure.  Immune to the ln(1+Y) scale problem with many zeros
+    (Chen & Roth, 2024).  ycol='fraud_liab' gives the deposit-and-payment-side mechanism."""
     d = df.copy()
-    tot = d.groupby("entity_id").fraud.transform("sum")
+    tot = d.groupby("entity_id")[ycol].transform("sum")
     d = d[tot > 0].copy()
     d["did"] = d.fintech * d.post
     X = pd.concat([d[["did"]],
                    pd.get_dummies(d.entity_id, drop_first=True, dtype=float),
                    pd.get_dummies(d.ym, drop_first=True, dtype=float, prefix="m")], axis=1)
     X = sm.add_constant(X)
-    mod = sm.GLM(d.fraud, X, family=sm.families.Poisson(), offset=np.log(d[offset]))
+    mod = sm.GLM(d[ycol], X, family=sm.families.Poisson(), offset=np.log(d[offset]))
     r = mod.fit(cov_type="cluster", cov_kwds={"groups": pd.factorize(d.entity_id)[0]})
     return r.params["did"], r.bse["did"], r.pvalues["did"], int(d.entity_id.nunique())
 
@@ -134,6 +138,14 @@ def main():
     R = pd.DataFrame(res)
     R.to_csv(C.TABLES / "tab4_did_raw.csv", index=False)
 
+    # ---- PPML, deposit-and-payment side only (like-for-like mechanism, Chen & Roth 2024) ----
+    lb, lse, lp, lne = ppml_did(df, ycol="fraud_liab")
+    dd_ = df.assign(_t=df.groupby("entity_id").fraud_liab.transform("sum"))
+    nfin_l = int(dd_[(dd_.fintech == 1) & (dd_._t > 0)].entity_id.nunique())
+    pd.DataFrame([dict(label="PPML deposit-side fraud only (exposure = clients)", beta=lb, se=lse,
+                       p_cr1=lp, n_ent=lne, n_fin=nfin_l)]).to_csv(C.TABLES / "ppml_deposit_raw.csv", index=False)
+    print(f"PPML deposit-side: beta={lb:.4f} se(CR1)={lse:.4f} p={lp:.4f} entities={lne} fintechs={nfin_l}")
+
     # permutation distribution figure (spec 2)
     fig, ax = plt.subplots(figsize=(3.6, 2.6))
     ax.hist(draws_main, bins=60, color="#9AA9BD", edgecolor="white", lw=.3)
@@ -151,14 +163,8 @@ def main():
     es_all.to_csv(C.TABLES / "eventstudy_all_raw.csv", index=False)
     es_act.to_csv(C.TABLES / "eventstudy_active_raw.csv", index=False)
     fig, axes = plt.subplots(1, 2, figsize=(7.4, 2.8), sharey=True)
-    for ax, es, ttl in zip(axes, [es_all, es_act], ["(a) All five SEDPE fintechs", "(b) Active fintechs (Aval Soluciones, Coink)"]):
-        ax.axhline(0, color="grey", lw=.8)
-        ax.axvline(-.5, color="grey", ls="--", lw=.8)
-        ax.fill_between(es.k, es.lo, es.hi, color="#F2C6B0", alpha=.6, lw=0)
-        ax.plot(es.k, es.b, color="#C2410C", lw=1.3, marker="o", ms=3)
-        ax.set_xlabel("Months relative to Jan-2024 (ref. = Dec-2023)")
-        ax.set_title(ttl, fontsize=9, loc="left")
-    axes[0].set_ylabel("Fintech minus bank gap\nin ln(1 + fraud per 100k clients)")
+    F.plot_event_study(axes[0], es_all, "(a) All five SEDPE fintechs")
+    F.plot_event_study(axes[1], es_act, "(b) Active fintechs (Aval Soluciones, Coink)", ylabel=False)
     fig.tight_layout()
     fig.savefig(C.FIGURES / "fig2_eventstudy.pdf"); fig.savefig(C.FIGURES / "fig2_eventstudy.png", dpi=300)
     plt.close(fig)

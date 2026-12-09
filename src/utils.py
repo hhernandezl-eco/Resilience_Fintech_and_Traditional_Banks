@@ -9,6 +9,7 @@ wild-cluster-bootstrap and permutation p-values (Cameron, Gelbach & Miller,
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
@@ -24,6 +25,27 @@ import config as C  # noqa: E402
 # Data
 # ---------------------------------------------------------------------------
 
+def clean_name(name) -> str:
+    """Repair UTF-8 text that was decoded as latin-1 (e.g. 'BancamÃ­a' -> 'Bancamía')
+    and standardise institution names ('Movi S.A.' -> 'Movii S.A.')."""
+    name = str(name)
+    for _ in range(2):                      # undo up to two rounds of mojibake
+        try:
+            fixed = name.encode("latin-1").decode("utf-8")
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            break
+        name = fixed
+    name = name.replace(chr(0xAD), "")       # stray soft hyphens
+    name = re.sub(r"(?<![A-Za-z])Movi(?![A-Za-z])", "Movii", name)
+    return name
+
+
+def load_raw_panel() -> pd.DataFrame:
+    df = pd.read_csv(C.PANEL_CSV, parse_dates=["date"])
+    df["entity"] = df["entity"].map(clean_name)
+    return df
+
+
 def ymi(ym: Tuple[int, int]) -> int:
     return ym[0] * 100 + ym[1]
 
@@ -34,7 +56,7 @@ def month_index(ym: pd.Series) -> pd.Series:
 
 
 def load_panel(start=C.MAIN_START, end=C.MAIN_END, drop_no_base=True) -> pd.DataFrame:
-    df = pd.read_csv(C.PANEL_CSV, parse_dates=["date"])
+    df = load_raw_panel()
     df = df[(df.ym >= ymi(start)) & (df.ym <= ymi(end))].copy()
     if drop_no_base:
         df = df[(df.no_retail_base == 0) & (df.customers > 0)].copy()

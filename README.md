@@ -1,4 +1,4 @@
-# Agile or Fragile? Fraud resilience of fintechs and traditional banks in Colombia
+# Agile or fragile? Product perimeter, reporting visibility and the fraud resilience of fintechs
 
 **Design.** Monthly entity panel 2023m1-2024m12 (30 institutions: 5 licensed fintechs [SEDPE] and 25 banks).
 Fintech vs bank differences in (i) fraud intensity, (ii) absorption of the January-2024 escalation (difference-in-differences,
@@ -8,7 +8,7 @@ all headline inference reports cluster-robust (CR1), wild-cluster-bootstrap and 
 ## Reproduce
 ```bash
 pip install -r requirements.txt
-python run_all.py          # ~5 min; writes results/tables/*.tex|csv and results/figures/*.pdf|png
+python run_all.py          # ~20 min; writes results/tables/*.tex|csv and results/figures/*.pdf|png
 ```
 Python 3.9+ (tested 3.9). Seeds are fixed in `config.py`.
 
@@ -19,6 +19,7 @@ Python 3.9+ (tested 3.9). Seeds are fixed in `config.py`.
 | `src/03_main_did.py` | Tables 3-5 (gap, DiD, dynamics), Figures 2-3 |
 | `src/04_resilience_metrics.py` | Table 6 (amplification, persistence, VR, volatility) |
 | `src/05_composition_robustness.py` | Tables 7-8, Figures 4-5 |
-| `src/06_frl_outputs.py` | Finance Research Letters layout: combined Figure 1, master DiD + deposit-side (PPML) table, merged descriptives, trimmed robustness table, appendix figure |
+| `src/06_frl_outputs.py` | Combined figure, master DiD table, merged descriptives, trimmed robustness table, appendix figure |
+| `src/07_measurement_checks.py` | Measurement-choice comparison: product perimeter, estimator weighting, reporting visibility, descriptive facts quoted in the text, Figures 1 and 2 (runtime: over 10 min) |
 
 See `data/README.md` for data provenance, cleaning rules and the data dictionary.

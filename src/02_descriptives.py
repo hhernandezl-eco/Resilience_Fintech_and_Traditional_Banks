@@ -13,6 +13,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import utils as U  # noqa: E402
 import config as C  # noqa: E402
+import figs as F  # noqa: E402
 
 plt.rcParams.update({"font.family": "serif", "font.size": 9, "axes.spines.top": False,
                      "axes.spines.right": False, "figure.dpi": 150, "savefig.bbox": "tight"})
@@ -79,27 +80,8 @@ def group_summary(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def fig_timeseries(full: pd.DataFrame) -> None:
-    f = full[(full.customers > 0) & (full.no_retail_base == 0)].copy()
-    f["grp2"] = np.where(f.group == "Fintech", "Fintech (SEDPE)",
-                         np.where(f.entity_type == "Microfinance bank", "Microfinance banks",
-                                  "Other banks"))
-    g = f.groupby(["grp2", "date"]).agg(fr=("fraud", "sum"), cu=("customers", "sum")).reset_index()
-    g["rate"] = g.fr / g.cu * 1e5
     fig, axes = plt.subplots(1, 2, figsize=(7.4, 2.9), gridspec_kw={"width_ratios": [1.35, 1]})
-    ax = axes[0]
-    colors = {"Fintech (SEDPE)": COL["Fintech"], "Microfinance banks": COL["Microfinance bank"],
-              "Other banks": COL["Bank"]}
-    for k, s in g.groupby("grp2"):
-        s = s.sort_values("date")
-        ax.plot(s.date, s.rate.clip(lower=0.003), color=colors[k], lw=1.3, label=k)
-    ax.set_yscale("log")
-    ax.axvline(pd.Timestamp("2023-01-01"), color="grey", ls=":", lw=.9)
-    ax.axvline(pd.Timestamp("2024-01-01"), color="grey", ls="--", lw=.9)
-    ax.text(pd.Timestamp("2023-01-15"), 0.0045, "Jan-23\nnew taxonomy", fontsize=6.5, color="grey")
-    ax.text(pd.Timestamp("2024-01-15"), 0.0045, "Jan-24\nescalation", fontsize=6.5, color="grey")
-    ax.set_ylabel("Reported fraud events\nper 100,000 clients (log)")
-    ax.set_title("(a) Aggregate fraud intensity, 2019-2024", fontsize=9, loc="left")
-    ax.legend(frameon=False, fontsize=7, loc="upper left")
+    F.plot_agg_series(axes[0], full)
     ax = axes[1]
     m = full[(full.ym >= 202301) & (full.ym <= 202412) & (full.customers > 0) & (full.no_retail_base == 0)]
     m = m.assign(rate=m.fraud / m.customers * 1e5)
@@ -120,7 +102,7 @@ def fig_timeseries(full: pd.DataFrame) -> None:
 
 
 def main() -> None:
-    full = pd.read_csv(C.PANEL_CSV, parse_dates=["date"])
+    full = U.load_raw_panel()
     df = U.load_panel()
     U.save_table(sample_table(df), "tab1_sample",
                  caption="Estimation sample: institutions, size and reported fraud (2023m1--2024m12)",
