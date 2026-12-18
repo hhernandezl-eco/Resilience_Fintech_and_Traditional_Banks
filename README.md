@@ -27,5 +27,6 @@ Python 3.9+ (tested 3.9). Seeds are fixed in `config.py`.
 | `src/08d_step_causes.py` | Tests of alternative explanations for the January 2024 step (simultaneity, non-fraud categories, departments) |
 | `src/08e_robustness.py` | Scale dependence of ln(1+x), PPML with exposure offsets, leave-one-fintech-out, differential trends |
 | `src/08f_mechanism.py` | Mechanism: licence class versus supervisory tenure versus technology |
+| `src/08g_rcr_ppml.py` | Records-to-complaints ratio without the +1 (PPML with complaints as exposure); role of Aval under transaction exposure |
 
 The fraud-record panel is built from internal SFC data provided to the authors and is not distributed; see `data/README.md` for data provenance, cleaning rules and the data dictionary.
