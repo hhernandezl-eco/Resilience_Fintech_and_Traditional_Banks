@@ -28,5 +28,7 @@ Python 3.9+ (tested 3.9). Seeds are fixed in `config.py`.
 | `src/08e_robustness.py` | Scale dependence of ln(1+x), PPML with exposure offsets, leave-one-fintech-out, differential trends |
 | `src/08f_mechanism.py` | Mechanism: licence class versus supervisory tenure versus technology |
 | `src/08g_rcr_ppml.py` | Records-to-complaints ratio without the +1 (PPML with complaints as exposure); role of Aval under transaction exposure |
+| `src/08h_event_study.py` | Monthly event study for records, complaints and the RCR (Appendix Figure A1) |
+| `src/08i_nocontrol_pretrend.py` | Main estimates without the lagged-clients control; relative size of the January 2024 jump versus pre-event changes |
 
 The fraud-record panel is built from internal SFC data provided to the authors and is not distributed; see `data/README.md` for data provenance, cleaning rules and the data dictionary.

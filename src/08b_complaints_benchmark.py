@@ -97,6 +97,7 @@ def main():
     ax[1].legend(fontsize=7, frameon=False, ncol=2); ax[1].spines[["top", "right"]].set_visible(False)
     for a in ax:
         a.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 7])); a.xaxis.set_major_formatter(mdates.DateFormatter('%b %Y'))
+        a.set_xlim(pd.Timestamp('2022-12-01'), pd.Timestamp('2025-02-01'))
     plt.tight_layout(); C.FIGURES.mkdir(parents=True, exist_ok=True); plt.savefig(C.FIGURES / "Figure_3.pdf"); plt.savefig(C.FIGURES / "Figure_3.png", dpi=150); plt.close()
     # ---- E. Pandemic episode (2019-2022, legacy taxonomy)
     p = U.load_panel(start=(2019, 1), end=(2022, 12))
