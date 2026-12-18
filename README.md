@@ -22,4 +22,4 @@ Python 3.9+ (tested 3.9). Seeds are fixed in `config.py`.
 | `src/06_frl_outputs.py` | Combined figure, master DiD table, merged descriptives, trimmed robustness table, appendix figure |
 | `src/07_measurement_checks.py` | Measurement-choice comparison: product perimeter, estimator weighting, reporting visibility, descriptive facts quoted in the text, Figures 1 and 2 (runtime: over 10 min) |
 
-See `data/README.md` for data provenance, cleaning rules and the data dictionary.
+The fraud-record panel is built from internal SFC data provided to the authors and is not distributed; see `data/README.md` for data provenance, cleaning rules and the data dictionary.

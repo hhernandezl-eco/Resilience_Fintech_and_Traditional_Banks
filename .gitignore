@@ -3,3 +3,6 @@ __pycache__/
 data/raw/*
 !data/raw/.gitkeep
 .ipynb_checkpoints/
+
+# Built from internal SFC fraud records provided to the authors; not redistributed
+data/processed/panel_monthly_2019_2024.csv
